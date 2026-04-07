@@ -1,0 +1,13 @@
+{
+  "name": "bugtracker-parent",
+  "version": "1.0.0",
+  "description": "Parent project for BugTracker assessment",
+  "scripts": {
+    "start:api": "dotnet run --project BugTrackerAPI/BugTrackerAPI.csproj",
+    "start:ui": "npm --prefix BugTrackerUI start",
+    "local": "npx.cmd concurrently \"npm run start:api\" \"npm run start:ui\""
+  },
+  "dependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

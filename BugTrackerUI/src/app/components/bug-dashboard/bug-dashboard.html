@@ -1,0 +1,100 @@
+<div class="dashboard-container">
+  <header>
+    <h1>BugTracker Dashboard</h1>
+    <div class="header-actions">
+      <div class="filter-group">
+        <label for="status-filter">Filter Status:</label>
+        <select id="status-filter" [(ngModel)]="selectedStatus" (change)="filterBugs()">
+          <option value="All">All</option>
+          <option *ngFor="let s of statusOptions" [value]="s">{{s}}</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" (click)="openAddModal()">Report New Bug</button>
+    </div>
+  </header>
+
+  <div class="stats-cards">
+    <div class="card stat" *ngFor="let s of statusOptions">
+      <h3>{{s}}</h3>
+      <p>{{bugs | countByStatus:s}}</p>
+    </div>
+  </div>
+
+  <div class="bug-list">
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Title</th>
+            <th>Priority</th>
+            <th>Status</th>
+            <th>Created</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let bug of filteredBugs">
+            <td>#{{bug.id}}</td>
+            <td>
+              <div class="bug-title">{{bug.title}}</div>
+              <small>{{bug.description | slice:0:50}}{{bug.description.length > 50 ? '...' : ''}}</small>
+            </td>
+            <td><span class="badge priority" [ngClass]="bug.priority.toLowerCase()">{{bug.priority}}</span></td>
+            <td><span class="badge status" [ngClass]="getStatusClass(bug.status)">{{bug.status}}</span></td>
+            <td>{{bug.createdAt | date:'short'}}</td>
+            <td class="actions">
+              <button class="btn-icon" (click)="openEditModal(bug)" title="Edit">
+                <span class="material-icons">edit</span>
+              </button>
+              <button class="btn-icon danger" (click)="deleteBug(bug.id)" title="Delete">
+                <span class="material-icons">delete</span>
+              </button>
+            </td>
+          </tr>
+          <tr *ngIf="filteredBugs.length === 0">
+            <td colspan="6" class="empty-state">No bugs found. Better start coding!</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" *ngIf="showModal" (click)="closeModal()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>{{isEditing ? 'Edit Bug #' + currentBug.id : 'Report New Bug'}}</h2>
+      <button class="btn-icon" (click)="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Title</label>
+        <input type="text" [(ngModel)]="currentBug.title" placeholder="What's broken?">
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea [(ngModel)]="currentBug.description" placeholder="Describe the steps to reproduce..."></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group lg-1/2">
+          <label>Status</label>
+          <select [(ngModel)]="currentBug.status">
+            <option *ngFor="let s of statusOptions" [value]="s">{{s}}</option>
+          </select>
+        </div>
+        <div class="form-group lg-1/2">
+          <label>Priority</label>
+          <select [(ngModel)]="currentBug.priority">
+            <option *ngFor="let p of priorityOptions" [value]="p">{{p}}</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" (click)="closeModal()">Cancel</button>
+      <button class="btn btn-primary" (click)="saveBug()">{{isEditing ? 'Update Bug' : 'Create Bug'}}</button>
+    </div>
+  </div>
+</div>

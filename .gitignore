@@ -1,0 +1,17 @@
+[bB]in/
+[oO]bj/
+.vs/
+.vscode/
+
+# Node
+node_modules/
+dist/
+npm-debug.log*
+
+# Angular
+.angular/
+coverage/
+
+# OS Files
+.DS_Store
+Thumbs.db
